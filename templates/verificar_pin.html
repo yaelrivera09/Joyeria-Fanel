@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Verificar correo — Joyería</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="login-body">
+
+<div class="auth-card">
+  <div class="auth-logo">
+    <span class="auth-logo-icon">✦</span>
+    <span class="auth-logo-text">JOYERÍA</span>
+  </div>
+
+  <div class="pin-envelope">📧</div>
+  <h1 class="auth-title">Revisa tu correo</h1>
+  <p class="auth-subtitle">
+    Enviamos un código de 6 dígitos a<br>
+    <strong>{{ email }}</strong>
+  </p>
+
+  {% if minutos > 0 %}
+  <p class="pin-timer">⏱ Expira en aprox. <strong id="countdown">{{ minutos }}:00</strong></p>
+  {% endif %}
+
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}
+      <div class="auth-alert auth-alert-{{ cat }}">
+        {% if cat == 'error' %}⚠️{% else %}✅{% endif %} {{ msg }}
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  <form method="POST" action="/verificar_pin" class="auth-form" id="pin-form">
+    <div class="pin-inputs">
+      <input class="pin-digit" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" autocomplete="off">
+      <input class="pin-digit" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" autocomplete="off">
+      <input class="pin-digit" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" autocomplete="off">
+      <input class="pin-digit" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" autocomplete="off">
+      <input class="pin-digit" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" autocomplete="off">
+      <input class="pin-digit" type="text" inputmode="numeric" maxlength="1" pattern="[0-9]" autocomplete="off">
+    </div>
+    <input type="hidden" name="pin" id="pin-hidden">
+    <button type="submit" class="auth-btn" id="verify-btn" disabled>Verificar código</button>
+  </form>
+
+  <form method="POST" action="/reenviar_pin" style="margin-top:12px;">
+    <button type="submit" class="auth-btn auth-btn-outline">Reenviar código</button>
+  </form>
+
+  <p class="auth-footer"><a href="/register">← Volver al registro</a></p>
+</div>
+
+<script>
+  const digits = document.querySelectorAll('.pin-digit');
+  const hidden = document.getElementById('pin-hidden');
+  const verifyBtn = document.getElementById('verify-btn');
+
+  digits.forEach((input, i) => {
+    input.addEventListener('input', e => {
+      // Solo números
+      input.value = input.value.replace(/\D/g, '');
+      if (input.value && i < digits.length - 1) digits[i + 1].focus();
+      updateHidden();
+    });
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Backspace' && !input.value && i > 0) {
+        digits[i - 1].focus();
+        digits[i - 1].value = '';
+        updateHidden();
+      }
+    });
+    input.addEventListener('paste', e => {
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '');
+      text.split('').slice(0, 6).forEach((ch, j) => {
+        if (digits[j]) digits[j].value = ch;
+      });
+      digits[Math.min(text.length, 5)].focus();
+      updateHidden();
+    });
+  });
+
+  function updateHidden() {
+    const val = Array.from(digits).map(d => d.value).join('');
+    hidden.value = val;
+    verifyBtn.disabled = val.length < 6;
+    verifyBtn.style.opacity = val.length < 6 ? '0.5' : '1';
+  }
+
+  // Countdown timer
+  let seconds = {{ minutos }} * 60;
+  const countdownEl = document.getElementById('countdown');
+  if (countdownEl && seconds > 0) {
+    const timer = setInterval(() => {
+      seconds--;
+      if (seconds <= 0) {
+        clearInterval(timer);
+        countdownEl.textContent = 'expirado';
+        countdownEl.style.color = '#e53935';
+        return;
+      }
+      const m = Math.floor(seconds / 60);
+      const s = seconds % 60;
+      countdownEl.textContent = m + ':' + String(s).padStart(2, '0');
+    }, 1000);
+  }
+
+  // Focus primer dígito al cargar
+  digits[0].focus();
+</script>
+</body>
+</html>

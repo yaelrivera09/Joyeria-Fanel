@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Búsqueda: {{ query }} — Joyería{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <a href="/" class="back-link">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    Inicio
+  </a>
+  <h2 class="page-title">
+    {% if query %}Resultados para "{{ query }}"{% else %}Buscar productos{% endif %}
+  </h2>
+</div>
+
+{% if query %}
+{% include "_filtros.html" %}
+{% endif %}
+
+{% if productos %}
+<div class="products">
+  {% for p in productos %}
+  {% set imgs = (p.imagenes_extra or p.imagen or '').split('|') %}
+  <div class="product-card">
+    <a href="/producto/{{ p.id_producto }}" class="product-img-link">
+      <img src="{{ url_for('static', filename='images/products/' + imgs[0]) }}" alt="{{ p.nombre }}" loading="lazy">
+      {% if imgs|length > 1 %}<span class="badge-imgs">+{{ imgs|length - 1 }} fotos</span>{% endif %}
+    </a>
+    <div class="product-info">
+      <h3>{{ p.nombre }}</h3>
+      <p class="price">${{ "%.2f"|format(p.precio) }}</p>
+      <a href="/producto/{{ p.id_producto }}" class="btn-ver">Ver producto</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% elif query %}
+<div class="empty-msg">No se encontraron productos para "{{ query }}".</div>
+{% endif %}
+{% endblock %}

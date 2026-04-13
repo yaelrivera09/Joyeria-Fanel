@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Editar producto — Admin{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+  <h2 class="section-title">✏️ Editar producto</h2>
+  <a href="/admin/productos" class="btn-back">← Productos</a>
+</div>
+
+<form method="POST" action="/admin/productos/actualizar/{{ producto.id_producto }}"
+      enctype="multipart/form-data" class="product-form">
+
+  <label>Nombre <input type="text" name="nombre" value="{{ producto.nombre }}" required maxlength="150"></label>
+  <label>Descripción <textarea name="descripcion" rows="3">{{ producto.descripcion }}</textarea></label>
+
+  <div class="form-row">
+    <label>Precio ($) <input type="number" name="precio" step="0.01" min="0" value="{{ producto.precio }}" required></label>
+    <label>Stock <input type="number" name="stock" min="0" value="{{ producto.stock }}" required></label>
+  </div>
+
+  <label>Categoría
+    <select name="categoria" required>
+      <option value="">— Selecciona —</option>
+      {% for c in categorias %}
+      <option value="{{ c.id_categoria }}" {% if c.id_categoria == producto.id_categoria %}selected{% endif %}>{{ c.nombre }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label class="checkbox-label">
+    <input type="checkbox" name="destacado" {% if producto.destacado %}checked{% endif %}> Producto destacado
+  </label>
+
+  <!-- Imágenes actuales -->
+  {% if imagenes %}
+  <div class="current-imgs-section">
+    <p class="form-section-label">Imágenes actuales <small>(marca las que quieras eliminar)</small></p>
+    <div class="current-imgs-grid">
+      {% for img in imagenes %}
+      <div class="current-img-thumb {% if loop.first %}is-main{% endif %}">
+        <img src="{{ url_for('static', filename='images/products/' + img.imagen) }}" alt="Imagen {{ loop.index }}">
+        {% if loop.first %}<span class="preview-main-badge">Principal</span>{% endif %}
+        {% if img.id %}
+        <a href="/admin/productos/set_principal/{{ producto.id_producto }}/{{ img.id }}"
+           class="set-principal-btn {% if img.es_principal %}is-principal{% endif %}"
+           title="Hacer principal">
+          {% if img.es_principal %}⭐ Principal{% else %}☆ Principal{% endif %}
+        </a>
+        <label class="del-img-label">
+          <input type="checkbox" name="eliminar_imagen" value="{{ img.id }}">
+          <span>Eliminar</span>
+        </label>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Agregar nuevas imágenes -->
+  <div class="form-section-label">Agregar imágenes nuevas</div>
+  <div class="upload-area" id="upload-area">
+    <input type="file" name="imagenes_nuevas" id="imagenes-input" multiple accept="image/*" class="upload-input">
+    <div class="upload-placeholder" id="upload-placeholder">
+      <svg width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <p><strong>Toca para agregar más imágenes</strong></p>
+      <p class="upload-hint">PNG, JPG, WebP · máx 20MB c/u</p>
+    </div>
+    <div class="upload-previews" id="upload-previews"></div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn-admin-action">Guardar cambios</button>
+    <a href="/admin/productos" class="btn-back">Cancelar</a>
+  </div>
+</form>
+
+<script>
+const input = document.getElementById('imagenes-input');
+const previews = document.getElementById('upload-previews');
+const placeholder = document.getElementById('upload-placeholder');
+const area = document.getElementById('upload-area');
+
+area.addEventListener('click', () => input.click());
+input.addEventListener('change', () => {
+  previews.innerHTML = '';
+  placeholder.style.display = 'none';
+  Array.from(input.files).forEach(file => {
+    const div = document.createElement('div');
+    div.className = 'preview-thumb';
+    const img = document.createElement('img');
+    const reader = new FileReader();
+    reader.onload = e => img.src = e.target.result;
+    reader.readAsDataURL(file);
+    div.appendChild(img);
+    previews.appendChild(div);
+  });
+});
+</script>
+{% endblock %}

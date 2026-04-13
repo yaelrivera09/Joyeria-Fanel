@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}¡Bienvenida! — Joyería Fanel{% endblock %}
+
+{% block content %}
+<div class="welcome-wrap">
+
+  <div class="welcome-card">
+    <div class="welcome-confetti">🎉</div>
+    <h1 class="welcome-title">¡Cuenta creada!</h1>
+    <p class="welcome-sub">Gracias por unirte a <strong>Joyería Fanel</strong>.<br>Como regalo de bienvenida, aquí está tu cupón exclusivo:</p>
+
+    <div class="welcome-cupon">
+      <p class="cupon-label-sm">Tu código de descuento</p>
+      <div class="cupon-code" id="cupon-code">{{ cupon }}</div>
+      <p class="cupon-details">✦ 10% de descuento &nbsp;·&nbsp; Un solo uso &nbsp;·&nbsp; Válido en cualquier pedido</p>
+      <button class="cupon-copy-btn" id="copy-btn" onclick="copiarCupon()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Copiar código
+      </button>
+    </div>
+
+    <div class="welcome-steps">
+      <p class="welcome-steps-title">¿Cómo usarlo?</p>
+      <ol>
+        <li>Agrega productos al carrito</li>
+        <li>En el carrito, ingresa el código en "¿Tienes un código?"</li>
+        <li>¡Listo! El 10% se aplica automáticamente</li>
+      </ol>
+    </div>
+
+    <div class="welcome-actions">
+      <a href="/" class="auth-btn">Empezar a comprar →</a>
+      <a href="/login" class="auth-btn auth-btn-outline" style="margin-top:10px;">Iniciar sesión</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function copiarCupon() {
+  const code = document.getElementById('cupon-code').textContent.trim();
+  navigator.clipboard.writeText(code).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = '✔ Copiado';
+    btn.style.background = 'var(--green)';
+    setTimeout(() => {
+      btn.innerHTML = '<svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Copiar código';
+      btn.style.background = '';
+    }, 2000);
+  });
+}
+</script>
+{% endblock %}

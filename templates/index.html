@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Joyería — Inicio{% endblock %}
+
+{% block content %}
+
+{% if not session.usuario_id %}
+<div class="promo-banner">
+  <span class="promo-banner-icon">🎁</span>
+  Crea tu cuenta y obtén <span>&nbsp;10% de descuento&nbsp;</span> en tu primer pedido
+  <a href="/register" style="color:var(--accent-light);text-decoration:underline;">Registrarme</a>
+</div>
+{% endif %}
+
+{% if destacados %}
+<div class="section">
+  <h2 class="section-title">⭐ Destacados</h2>
+  <div class="products">
+    {% for p in destacados %}
+    {% set imgs = (p.imagenes_extra or p.imagen or '').split('|') %}
+    <div class="product-card">
+      <a href="/producto/{{ p.id_producto }}" class="product-img-link">
+        <img src="{{ url_for('static', filename='images/products/' + imgs[0]) }}" alt="{{ p.nombre }}" loading="lazy">
+        <span class="badge-featured">Destacado</span>
+        {% if imgs|length > 1 %}<span class="badge-imgs">+{{ imgs|length - 1 }} fotos</span>{% endif %}
+      </a>
+      <div class="product-info">
+        <h3>{{ p.nombre }}</h3>
+        <p class="price">${{ "%.2f"|format(p.precio) }}</p>
+        <a href="/producto/{{ p.id_producto }}" class="btn-ver">Ver producto</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+<div class="section">
+  <h2 class="section-title">Todos los productos</h2>
+  {% set q = "" %}
+  {% include "_filtros.html" %}
+
+  {% if productos %}
+  <div class="products">
+    {% for p in productos %}
+    {% set imgs = (p.imagenes_extra or p.imagen or '').split('|') %}
+    <div class="product-card">
+      <a href="/producto/{{ p.id_producto }}" class="product-img-link">
+        <img src="{{ url_for('static', filename='images/products/' + imgs[0]) }}" alt="{{ p.nombre }}" loading="lazy">
+        {% if imgs|length > 1 %}<span class="badge-imgs">+{{ imgs|length - 1 }} fotos</span>{% endif %}
+      </a>
+      <div class="product-info">
+        <h3>{{ p.nombre }}</h3>
+        <p class="price">${{ "%.2f"|format(p.precio) }}</p>
+        <a href="/producto/{{ p.id_producto }}" class="btn-ver">Ver producto</a>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-msg">No hay productos disponibles.</div>
+  {% endif %}
+</div>
+{% endblock %}

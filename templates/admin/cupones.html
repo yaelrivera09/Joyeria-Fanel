@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}Admin — Cupones{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+  <h2 class="section-title">🏷️ Cupones de descuento</h2>
+  <a href="/admin" class="btn-back">← Admin</a>
+</div>
+
+<div class="coupon-admin-form">
+  <h3>Crear cupón</h3>
+  <form method="POST" action="/admin/cupones/crear" class="cupon-create-form">
+    <input type="text" name="codigo" placeholder="Código (ej. VERANO20)" required maxlength="30" style="text-transform:uppercase;flex:2;min-width:120px;">
+    <input type="number" name="porcentaje" placeholder="% descuento" min="1" max="100" required style="flex:1;min-width:80px;">
+    <input type="number" name="usos_maximos" placeholder="Usos máx. (vacío=∞)" min="1" style="flex:1;min-width:120px;">
+    <button type="submit" class="btn-admin-action">Crear</button>
+  </form>
+</div>
+
+<div class="admin-table-wrap">
+{% if cupones %}
+<table class="admin-table">
+  <thead>
+    <tr><th>Código</th><th>%</th><th>Usos</th><th>Estado</th><th>Acciones</th></tr>
+  </thead>
+  <tbody>
+  {% for c in cupones %}
+  <tr>
+    <td><strong>{{ c.codigo }}</strong></td>
+    <td>{{ c.porcentaje }}%</td>
+    <td>
+      {% if c.usos_maximos %}
+        <span class="badge {% if c.usos_actuales >= c.usos_maximos %}badge-err{% else %}badge-ok{% endif %}">
+          {{ c.usos_actuales }} / {{ c.usos_maximos }}
+        </span>
+      {% else %}
+        <span class="badge badge-ok">{{ c.usos_actuales or 0 }} / ∞</span>
+      {% endif %}
+    </td>
+    <td>
+      {% if c.activo %}
+        <span class="badge badge-ok">Activo</span>
+      {% else %}
+        <span class="badge badge-err">Inactivo</span>
+      {% endif %}
+    </td>
+    <td class="admin-actions">
+      <form method="POST" action="/admin/cupones/toggle/{{ c.id_codigo }}" style="display:inline">
+        <button type="submit" class="link-edit" style="background:none;border:none;cursor:pointer;padding:0;font:inherit;">
+          {% if c.activo %}Desactivar{% else %}Activar{% endif %}
+        </button>
+      </form>
+      <form method="POST" action="/admin/cupones/eliminar/{{ c.id_codigo }}" style="display:inline"
+            onsubmit="return confirm('¿Eliminar cupón {{ c.codigo }}?')">
+        <button type="submit" class="link-del" style="background:none;border:none;cursor:pointer;padding:0;font:inherit;">Eliminar</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty-msg">No hay cupones creados aún.</p>
+{% endif %}
+</div>
+{% endblock %}

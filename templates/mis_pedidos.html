@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Mis pedidos — Joyería Fanel{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <a href="/" class="back-link">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    Inicio
+  </a>
+  <h2 class="page-title">Mis pedidos</h2>
+</div>
+
+{% if pedidos %}
+<div class="pedidos-list">
+  {% for p in pedidos %}
+  <div class="pedido-card">
+    <div class="pedido-header">
+      <span class="pedido-num"># {{ p.id_pedido }}</span>
+      <span class="pedido-status {% if p.estado == 'confirmado' %}status-ok{% else %}status-pend{% endif %}">
+        {% if p.estado == 'confirmado' %}✔ Confirmado{% else %}⏳ Pendiente{% endif %}
+      </span>
+    </div>
+    <p class="pedido-resumen">{{ p.resumen }}</p>
+    <div class="pedido-footer">
+      <span class="pedido-total">${{ "%.2f"|format(p.total) }}</span>
+      {% if p.descuento > 0 %}
+        <span class="pedido-desc">— {{ p.descuento }}% de descuento aplicado</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-msg">
+  <p>Aún no tienes pedidos.</p>
+  <a href="/" class="btn-ver" style="display:inline-block;margin-top:12px;">Explorar productos</a>
+</div>
+{% endif %}
+{% endblock %}

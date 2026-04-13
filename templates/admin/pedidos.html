@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Admin — Pedidos{% endblock %}
+
+{% block content %}
+<h2 class="section-title">📋 Pedidos</h2>
+
+<h3 style="margin:0 0 12px;font-size:16px;color:#b8860b;">⏳ Pendientes ({{ pendientes|length }})</h3>
+<div class="admin-table-wrap" style="margin-bottom:40px;">
+{% if pendientes %}
+<table class="admin-table">
+  <thead><tr><th>#</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Acciones</th></tr></thead>
+  <tbody>
+  {% for p in pendientes %}
+  <tr>
+    <td>#{{ p.id_pedido }}</td>
+    <td>{{ p.nombre or '—' }}</td>
+    <td>{{ p.fecha }}</td>
+    <td>${{ "%.2f"|format(p.total) }}</td>
+    <td class="admin-actions">
+      <a href="/admin/pedido/{{ p.id_pedido }}" class="link-edit">Ver detalle</a>
+      <a href="/admin/pedido/confirmar/{{ p.id_pedido }}" class="link-edit" style="color:#2e7d32;" onclick="return confirm('¿Confirmar pedido #{{ p.id_pedido }}?')">✔ Confirmar</a>
+      <a href="/admin/pedido/eliminar/{{ p.id_pedido }}" class="link-del" onclick="return confirm('¿Eliminar pedido #{{ p.id_pedido }}?')">Eliminar</a>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty-msg">No hay pedidos pendientes.</p>
+{% endif %}
+</div>
+
+<h3 style="margin:0 0 12px;font-size:16px;color:#2e7d32;">✔ Confirmados ({{ confirmados|length }})</h3>
+<div class="admin-table-wrap">
+{% if confirmados %}
+<table class="admin-table">
+  <thead><tr><th>#</th><th>Cliente</th><th>Fecha</th><th>Total</th><th></th></tr></thead>
+  <tbody>
+  {% for p in confirmados %}
+  <tr>
+    <td>#{{ p.id_pedido }}</td>
+    <td>{{ p.nombre or '—' }}</td>
+    <td>{{ p.fecha }}</td>
+    <td>${{ "%.2f"|format(p.total) }}</td>
+    <td class="admin-actions">
+      <a href="/admin/pedido/{{ p.id_pedido }}" class="link-edit">Ver detalle</a>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty-msg">No hay pedidos confirmados.</p>
+{% endif %}
+</div>
+{% endblock %}

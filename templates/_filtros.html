@@ -1,0 +1,15 @@
+<div class="filtros-bar">
+  <span class="filtros-label">Ordenar:</span>
+  <div class="filtros-btns">
+    <a href="?orden=nuevo{% if q %}&q={{ q }}{% endif %}"
+       class="filtro-btn {% if orden == 'nuevo' %}active{% endif %}">Recientes</a>
+    <a href="?orden=az{% if q %}&q={{ q }}{% endif %}"
+       class="filtro-btn {% if orden == 'az' %}active{% endif %}">A → Z</a>
+    <a href="?orden=za{% if q %}&q={{ q }}{% endif %}"
+       class="filtro-btn {% if orden == 'za' %}active{% endif %}">Z → A</a>
+    <a href="?orden=precio_asc{% if q %}&q={{ q }}{% endif %}"
+       class="filtro-btn {% if orden == 'precio_asc' %}active{% endif %}">$ ↑</a>
+    <a href="?orden=precio_desc{% if q %}&q={{ q }}{% endif %}"
+       class="filtro-btn {% if orden == 'precio_desc' %}active{% endif %}">$ ↓</a>
+  </div>
+</div>

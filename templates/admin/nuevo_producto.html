@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Nuevo producto — Admin{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+  <h2 class="section-title">➕ Nuevo producto</h2>
+  <a href="/admin/productos" class="btn-back">← Productos</a>
+</div>
+
+<form method="POST" action="/admin/productos/guardar" enctype="multipart/form-data" class="product-form">
+  <label>Nombre <input type="text" name="nombre" required maxlength="150" placeholder="Ej. Collar de oro 18k"></label>
+  <label>Descripción <textarea name="descripcion" rows="3" placeholder="Describe el producto..."></textarea></label>
+
+  <div class="form-row">
+    <label>Precio ($) <input type="number" name="precio" step="0.01" min="0" required placeholder="0.00"></label>
+    <label>Stock <input type="number" name="stock" min="0" required placeholder="0"></label>
+  </div>
+
+  <label>Categoría
+    <select name="categoria" required>
+      <option value="">— Selecciona —</option>
+      {% for c in categorias %}
+      <option value="{{ c.id_categoria }}">{{ c.nombre }}</option>
+      {% endfor %}
+    </select>
+  </label>
+
+  <label class="checkbox-label">
+    <input type="checkbox" name="destacado"> Producto destacado
+  </label>
+
+  <div class="upload-area" id="upload-area">
+    <input type="file" name="imagenes" id="imagenes-input" multiple accept="image/*" class="upload-input">
+    <div class="upload-placeholder" id="upload-placeholder">
+      <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <p><strong>Toca para seleccionar imágenes</strong></p>
+      <p class="upload-hint">Puedes elegir varias a la vez · PNG, JPG, WebP · máx 20MB c/u</p>
+    </div>
+    <div class="upload-previews" id="upload-previews"></div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn-admin-action">Guardar producto</button>
+    <a href="/admin/productos" class="btn-back">Cancelar</a>
+  </div>
+</form>
+
+<script>
+const input = document.getElementById('imagenes-input');
+const previews = document.getElementById('upload-previews');
+const placeholder = document.getElementById('upload-placeholder');
+const area = document.getElementById('upload-area');
+
+area.addEventListener('click', () => input.click());
+area.addEventListener('dragover', e => { e.preventDefault(); area.classList.add('drag-over'); });
+area.addEventListener('dragleave', () => area.classList.remove('drag-over'));
+area.addEventListener('drop', e => {
+  e.preventDefault();
+  area.classList.remove('drag-over');
+  handleFiles(e.dataTransfer.files);
+});
+
+input.addEventListener('change', () => handleFiles(input.files));
+
+function handleFiles(files) {
+  previews.innerHTML = '';
+  placeholder.style.display = 'none';
+  Array.from(files).forEach((file, i) => {
+    const div = document.createElement('div');
+    div.className = 'preview-thumb';
+    const img = document.createElement('img');
+    const reader = new FileReader();
+    reader.onload = e => img.src = e.target.result;
+    reader.readAsDataURL(file);
+    div.appendChild(img);
+    if (i === 0) {
+      const badge = document.createElement('span');
+      badge.className = 'preview-main-badge';
+      badge.textContent = 'Principal';
+      div.appendChild(badge);
+    }
+    previews.appendChild(div);
+  });
+}
+</script>
+{% endblock %}

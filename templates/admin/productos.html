@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Admin — Productos{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+  <h2 class="section-title">📦 Productos</h2>
+  <a href="/admin/productos/nuevo" class="btn-admin-action">+ Agregar producto</a>
+</div>
+
+<div class="admin-table-wrap">
+<table class="admin-table">
+  <thead>
+    <tr>
+      <th>ID</th><th>Imagen</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Stock</th><th>Destacado</th><th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for p in productos %}
+  <tr>
+    <td>{{ p.id_producto }}</td>
+    <td><img src="{{ url_for('static', filename='images/products/' + p.imagen) }}" width="50" height="50" style="object-fit:cover;border-radius:6px;"></td>
+    <td>{{ p.nombre }}</td>
+    <td>{{ p.categoria_nombre or '—' }}</td>
+    <td>${{ "%.2f"|format(p.precio) }}</td>
+    <td><span class="badge {{ 'badge-ok' if p.stock > 0 else 'badge-err' }}">{{ p.stock }}</span></td>
+    <td>{{ '⭐' if p.destacado else '—' }}</td>
+    <td class="admin-actions">
+      <a href="/admin/productos/editar/{{ p.id_producto }}" class="link-edit">Editar</a>
+      <a href="/admin/productos/eliminar/{{ p.id_producto }}" class="link-del" onclick="return confirm('¿Eliminar este producto?')">Eliminar</a>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

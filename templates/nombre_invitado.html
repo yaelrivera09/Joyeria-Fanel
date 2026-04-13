@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Tu nombre — Joyería{% endblock %}
+
+{% block content %}
+<div class="login-container" style="margin:40px auto;">
+  <h2 class="login-title">Casi listo</h2>
+  <p>Escribe tu nombre para registrar tu pedido</p>
+  <form method="POST" action="/guardar_nombre_invitado" class="login-form">
+    <input type="text" name="nombre" placeholder="Tu nombre completo" required maxlength="100">
+    <button type="submit" class="btn-login">Continuar →</button>
+  </form>
+</div>
+{% endblock %}

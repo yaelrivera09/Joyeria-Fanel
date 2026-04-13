@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Pedido #{{ pedido.id_pedido }} — Admin{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+  <h2 class="section-title">Pedido #{{ pedido.id_pedido }}</h2>
+  <a href="/admin/pedidos" class="btn-back">← Volver a pedidos</a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start;">
+  <div>
+    <div class="admin-table-wrap" style="margin-bottom:20px;">
+      <table class="admin-table">
+        <thead><tr><th>Producto</th><th>Cant.</th><th>Precio</th><th>Desc.</th><th>Subtotal</th><th></th></tr></thead>
+        <tbody>
+        {% for p in productos %}
+        <tr>
+          <td>{{ p.nombre }}</td>
+          <td>{{ p.cantidad }}</td>
+          <td>${{ "%.2f"|format(p.precio) }}</td>
+          <td>{{ p.descuento }}%</td>
+          <td>${{ "%.2f"|format(p.subtotal) }}</td>
+          <td>
+            <a href="/admin/pedido/eliminar_producto/{{ p.id }}" class="link-del" onclick="return confirm('¿Eliminar este producto del pedido?')">Quitar</a>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="product-form" style="max-width:100%;padding:18px;">
+      <h3 style="margin:0 0 12px;font-size:15px;">Agregar producto al pedido</h3>
+      <form method="POST" action="/admin/pedido/agregar_producto/{{ pedido.id_pedido }}" style="display:flex;gap:10px;flex-wrap:wrap;">
+        <select name="producto_id" style="flex:1;min-width:160px;padding:8px 10px;border-radius:7px;border:1px solid #e8e4de;">
+          {% for p in productos_disponibles %}
+          <option value="{{ p.id_producto }}">{{ p.nombre }} — ${{ "%.2f"|format(p.precio) }}</option>
+          {% endfor %}
+        </select>
+        <input type="number" name="cantidad" value="1" min="1" style="width:80px;padding:8px;border-radius:7px;border:1px solid #e8e4de;">
+        <button type="submit" class="btn-admin-action">Agregar</button>
+      </form>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:16px;">
+    <div class="cart-summary">
+      <h3 style="margin:0 0 14px;">Resumen</h3>
+      <div class="summary-row"><span>Estado</span><span><strong>{{ pedido.estado }}</strong></span></div>
+      <div class="summary-row"><span>Fecha</span><span>{{ pedido.fecha }}</span></div>
+      <div class="summary-row"><span>Cliente</span><span>{{ pedido.nombre_cliente or '—' }}</span></div>
+      {% if pedido.descuento %}<div class="summary-row discount-row"><span>Descuento</span><span>{{ pedido.descuento }}%</span></div>{% endif %}
+      <div class="summary-row total-row"><span>Total</span><span>${{ "%.2f"|format(pedido.total) }}</span></div>
+    </div>
+
+    <div class="product-form" style="padding:18px;">
+      <h3 style="margin:0 0 12px;font-size:15px;">Aplicar descuento</h3>
+      <form method="POST" action="/admin/pedido/descuento/{{ pedido.id_pedido }}" style="display:flex;gap:8px;">
+        <input type="number" name="descuento" value="{{ pedido.descuento or 0 }}" min="0" max="100" style="flex:1;padding:8px;border-radius:7px;border:1px solid #e8e4de;">
+        <button type="submit" class="btn-admin-action">Aplicar</button>
+      </form>
+      {% if pedido.descuento and pedido.descuento > 0 %}
+      <a href="/admin/pedido/quitar_descuento/{{ pedido.id_pedido }}" class="remove-coupon" style="margin-top:8px;">Quitar descuento</a>
+      {% endif %}
+    </div>
+
+    {% if pedido.estado == 'pendiente' %}
+    <a href="/admin/pedido/confirmar/{{ pedido.id_pedido }}" class="whatsapp-btn" style="text-align:center;" onclick="return confirm('¿Confirmar este pedido?')">
+      ✔ Confirmar pedido
+    </a>
+    {% endif %}
+    <a href="/admin/pedido/eliminar/{{ pedido.id_pedido }}" class="btn-admin-action" style="background:#c62828;text-align:center;" onclick="return confirm('¿Eliminar este pedido permanentemente?')">
+      🗑 Eliminar pedido
+    </a>
+  </div>
+</div>
+{% endblock %}

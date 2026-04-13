@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Admin — Categorías{% endblock %}
+
+{% block content %}
+<div class="admin-header">
+  <h2 class="section-title">🗂 Categorías</h2>
+  <a href="/admin" class="btn-back">← Admin</a>
+</div>
+
+<div class="coupon-admin-form" style="max-width:460px;">
+  <h3>Nueva categoría</h3>
+  <form method="POST" action="/admin/categorias/crear" class="cupon-create-form">
+    <input type="text" name="nombre" placeholder="Nombre de la categoría" required maxlength="60" style="flex:1;">
+    <button type="submit" class="btn-admin-action">Crear</button>
+  </form>
+</div>
+
+<div class="admin-table-wrap">
+{% if categorias %}
+<table class="admin-table">
+  <thead>
+    <tr><th>ID</th><th>Nombre</th><th>Productos</th><th>Acciones</th></tr>
+  </thead>
+  <tbody>
+  {% for c in categorias %}
+  <tr>
+    <td>{{ c.id_categoria }}</td>
+    <td>
+      <form method="POST" action="/admin/categorias/editar/{{ c.id_categoria }}" style="display:flex;gap:8px;align-items:center;">
+        <input type="text" name="nombre" value="{{ c.nombre }}" required maxlength="60"
+          style="padding:6px 10px;border-radius:6px;border:1px solid #e8e4de;font-size:14px;width:180px;">
+        <button type="submit" class="btn-admin-action" style="padding:6px 12px;font-size:13px;">Guardar</button>
+      </form>
+    </td>
+    <td><span class="badge badge-ok">{{ c.total_productos }}</span></td>
+    <td class="admin-actions">
+      <a href="/admin/categorias/eliminar/{{ c.id_categoria }}" class="link-del"
+        onclick="return confirm('¿Eliminar la categoría \'{{ c.nombre }}\'? Solo es posible si no tiene productos asignados.')">
+        Eliminar
+      </a>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty-msg">No hay categorías aún.</p>
+{% endif %}
+</div>
+{% endblock %}
